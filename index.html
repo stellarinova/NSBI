@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nervous System Baseline Inventory (NSBI-20)</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased py-10 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-3xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-100">
+        
+        <!-- Header Section -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-8 text-center">
+            <h1 class="text-3xl font-bold tracking-tight mb-3">Nervous System Baseline Inventory (NSBI-20)</h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                Rate how frequently each statement describes your default, everyday experience. This inventory helps measure your baseline neuroceptive sensitivity and autonomic stress tendencies.
+            </p>
+        </div>
+
+        <!-- Scale Legend -->
+        <div class="bg-slate-100 border-b border-slate-200 px-6 py-4 flex flex-wrap justify-center gap-4 text-xs sm:text-sm font-medium text-slate-700">
+            <span class="bg-white px-3 py-1 rounded shadow-xs"><strong>0</strong> = Never / Rarely</span>
+            <span class="bg-white px-3 py-1 rounded shadow-xs"><strong>1</strong> = Sometimes</span>
+            <span class="bg-white px-3 py-1 rounded shadow-xs"><strong>2</strong> = Often</span>
+            <span class="bg-white px-3 py-1 rounded shadow-xs"><strong>3</strong> = Almost Always</span>
+        </div>
+
+        <!-- Questionnaire Form -->
+        <form id="nsbiForm" class="p-6 sm:p-10 space-y-10">
+            
+            <!-- Category Container Generator via HTML structure -->
+            <div id="questionsContainer" class="space-y-10">
+                <!-- JavaScript will inject questions here for clean maintenance -->
+            </div>
+
+            <!-- Submit / Calculate Button -->
+            <div class="pt-6 border-t border-slate-200 text-center">
+                <button type="button" onclick="calculateScore()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition-all duration-200 cursor-pointer text-base">
+                    Calculate My Score
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Modal / Section (Hidden initially) -->
+        <div id="resultSection" class="hidden bg-slate-50 border-t border-slate-200 p-6 sm:p-10 text-center transition-all duration-300">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Your Inventory Results</h2>
+            <div class="inline-block my-4 bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-200">
+                <span class="text-sm uppercase tracking-wider text-slate-500 block mb-1">Total Score</span>
+                <span id="scoreDisplay" class="text-4xl font-extrabold text-slate-900">0</span>
+                <span class="text-slate-400 text-lg"> / 60</span>
+            </div>
+            
+            <div id="categoryCard" class="max-w-xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-left mt-4">
+                <h3 id="categoryTitle" class="text-lg font-bold text-slate-900 mb-2"></h3>
+                <p id="categoryDescription" class="text-slate-600 text-sm leading-relaxed mb-4"></p>
+            </div>
+
+            <div class="mt-6 max-w-xl mx-auto bg-amber-50 border border-amber-200 p-4 rounded-xl text-left text-amber-800 text-xs sm:text-sm leading-relaxed">
+                <strong>A Gentle Reminder:</strong> If your score lands in the higher tiers, this is not your fault. It simply means your body has worked exceptionally hard to protect you through stress, genetics, or past experiences. Recognizing where your baseline sits is the first step toward using gentle physical tools to show your nervous system that it is safe to slowly let its guard down.
+            </div>
+
+            <div class="mt-6">
+                <button type="button" onclick="resetForm()" class="text-sm text-slate-600 hover:text-slate-900 underline font-medium cursor-pointer">
+                    Retake Inventory
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const categories = [
+            {
+                title: "Part 1: Physical & Somatic Symptoms (The Body's Alarm)",
+                questions: [
+                    "Physical Bracing: When I sit down to relax (like watching a show or lying in bed), I notice my shoulders are hunched up, my jaw is clenched, or my muscles feel tight as if I'm bracing for something bad to happen.",
+                    "Exhausted Wireness: I feel completely bone-tired and drained, but at the same time, my mind or body remains restless, jittery, and unable to truly shut off.",
+                    "Digestive Distress under Stress: When I feel stressed or overwhelmed, my stomach instantly knots up, I lose my appetite, or I experience sudden digestive issues (like nausea or cramps).",
+                    "Shallow, Fast Breathing: I catch myself holding my breath or breathing high up in my chest rather than taking deep, slow breaths into my belly.",
+                    "Startle Reflex: Minor, unexpected noises (like a dropped pen, a sudden tap on the shoulder, or a loud car outside) cause me to jump or experience an intense jolt of adrenaline."
+                ]
+            },
+            {
+                title: "Part 2: Cognitive & Mental Symptoms (The Thinking Brain Under Override)",
+                questions: [
+                    "Prefrontal Offline (Brain Fog): When stress hits—even minor stress—my concentration completely breaks down, my memory slips, and I struggle to think clearly or make simple decisions.",
+                    "Catastrophic Anticipation: When a minor problem occurs, my mind instantly fast-forwards to the absolute worst-case outcome, treating a small hurdle like a total catastrophe.",
+                    "Hyper-Focus on Threat: When I enter a room or meet a new group, my brain automatically scans for potential conflicts, unfriendly faces, or hidden dangers rather than relaxing.",
+                    "Decision Paralysis: Simple everyday choices (like what to eat, what to wear, or which task to start first) overwhelm me, causing me to freeze or over-analyze for too long.",
+                    "Intrusive Replay: When I am trying to rest, my mind repeatedly replays awkward social moments, past mistakes, or worries about the future as if trying to solve an unsolvable puzzle."
+                ]
+            },
+            {
+                title: "Part 3: Social & Relational Symptoms (Navigating Others)",
+                questions: [
+                    "Ambiguity Bias: When someone gives me neutral or unclear feedback (like a text saying 'We need to talk later' or a blank facial expression), my mind instantly jumps to the worst-case scenario and I feel a wave of dread.",
+                    "People-Pleasing as Protection: I feel an intense, automatic urge to keep everyone around me happy, agreeing to things I don't want to do because friction or anger from others feels terrifying.",
+                    "Social Energy Depletion: Interacting with people—even friends or family—drains my energy so fast that I need extensive isolation afterward just to recover.",
+                    "Masking & Performance: In social settings, I feel like I am constantly performing or monitoring my own behavior to make sure I am 'doing it right' so I don't get judged.",
+                    "Vulnerability Hesitation: Allowing myself to fully trust or open up to someone feels deeply unsafe, as if opening the door to inevitable hurt."
+                ]
+            },
+            {
+                title: "Part 4: Behavioral & Environmental Symptoms (Daily Coping & Routines)",
+                questions: [
+                    "Control as Safety: Unexpected changes to my day or routine cause a sudden spike of panic inside me. I only feel okay if I can control how things go.",
+                    "Sensory Overload: Everyday things—like loud environments, bright fluorescent lights, crowded rooms, or too many demands all at once—drain my energy fast and make me feel snappy or completely overwhelmed.",
+                    "Exhaustion of Rest: True, deep rest feels hard or unsafe. My body defaults to feeling like I *have* to keep moving, planning, or staying on guard to prevent bad things from happening.",
+                    "The Shutdown Option: When stress piles up or feels like too much, my system completely checks out. I might feel numb, frozen, spaced out, or lose the energy to speak or move.",
+                    "Recovery Lag: When a small stressful thing happens (like a minor change in plans or a small mistake), my heart keeps racing and my body stays wired long after the issue is over."
+                ]
+            }
+        ];
+
+        let globalQuestionCount = 0;
+
+        function renderQuiz() {
+            const container = document.getElementById('questionsContainer');
+            let htmlContent = '';
+            let qIndex = 1;
+
+            categories.forEach(cat => {
+                htmlContent += `<div class="space-y-6">`;
+                htmlContent += `<h3 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2">${cat.title}</h3>`;
+                
+                cat.questions.forEach(qText => {
+                    htmlContent += `
+                        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
+                            <p class="text-sm sm:text-base font-medium text-slate-800 mb-3">
+                                <span class="text-slate-400 font-normal mr-2">${qIndex}.</span>${qText}
+                            </p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm font-medium text-slate-700 has-checked:bg-slate-900 has-checked:text-white has-checked:border-slate-900">
+                                    <input type="radio" name="q_${qIndex}" value="0" class="sr-only" required> 0 - Never
+                                </label>
+                                <label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm font-medium text-slate-700 has-checked:bg-slate-900 has-checked:text-white has-checked:border-slate-900">
+                                    <input type="radio" name="q_${qIndex}" value="1" class="sr-only"> 1 - Sometimes
+                                </label>
+                                <label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm font-medium text-slate-700 has-checked:bg-slate-900 has-checked:text-white has-checked:border-slate-900">
+                                    <input type="radio" name="q_${qIndex}" value="2" class="sr-only"> 2 - Often
+                                </label>
+                                <label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all text-xs sm:text-sm font-medium text-slate-700 has-checked:bg-slate-900 has-checked:text-white has-checked:border-slate-900">
+                                    <input type="radio" name="q_${qIndex}" value="3" class="sr-only"> 3 - Always
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                    qIndex++;
+                });
+                htmlContent += `</div>`;
+            });
+
+            container.innerHTML = htmlContent;
+            globalQuestionCount = qIndex - 1;
+        }
+
+        // Add label active styling helper for radio inputs (standard compatibility)
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const groupName = e.target.name;
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(radio => {
+                    radio.parentElement.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+                });
+                if (e.target.checked) {
+                    e.target.parentElement.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+                }
+            }
+        });
+
+        function calculateScore() {
+            let totalScore = 0;
+            let allAnswered = true;
+            let firstUnanswered = null;
+
+            for (let i = 1; i <= globalQuestionCount; i++) {
+                const radios = document.getElementsByName(`q_${i}`);
+                let answered = false;
+                for (const radio of radios) {
+                    if (radio.checked) {
+                        totalScore += parseInt(radio.value);
+                        answered = true;
+                        break;
+                    }
+                }
+                if (!answered) {
+                    allAnswered = false;
+                    if (!firstUnanswered) {
+                        firstUnanswered = radios[0];
+                    }
+                }
+            }
+
+            if (!allAnswered) {
+                alert("Please answer all questions before calculating your score.");
+                if (firstUnanswered) {
+                    firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // Display Results
+            document.getElementById('scoreDisplay').innerText = totalScore;
+            
+            const titleEl = document.getElementById('categoryTitle');
+            const descEl = document.getElementById('categoryDescription');
+            const cardEl = document.getElementById('categoryCard');
+
+            // Categorization logic
+            if (totalScore <= 16) {
+                titleEl.innerText = "Balanced / Resilient Baseline (Score: 0 - 16)";
+                titleEl.className = "text-lg font-bold text-emerald-700 mb-2";
+                cardEl.className = "max-w-xl mx-auto bg-emerald-50/50 p-6 rounded-xl shadow-sm border border-emerald-200 text-left mt-4";
+                descEl.innerText = "Your nervous system has a healthy, flexible range. Your body accurately tells the difference between actual danger and everyday safe environments, and you have good inner brakes to recover when things get stressful.";
+            } else if (totalScore <= 35) {
+                titleEl.innerText = "Moderate Survival Lean - High Sensitivity / Vigilance (Score: 17 - 35)";
+                titleEl.className = "text-lg font-bold text-amber-700 mb-2";
+                cardEl.className = "max-w-xl mx-auto bg-amber-50/50 p-6 rounded-xl shadow-sm border border-amber-200 text-left mt-4";
+                descEl.innerText = "Your baseline leans toward a low threat threshold. Your body treats everyday hurdles, sensory inputs, or social shifts like mini emergencies. You likely experience frequent muscle tension, mental fatigue, and longer recovery times because your system works harder than necessary to keep you secure.";
+            } else {
+                titleEl.innerText = "Heavy Survival-Mode Baseline - Overactive Threat Response (Score: 36 - 60)";
+                titleEl.className = "text-lg font-bold text-rose-700 mb-2";
+                cardEl.className = "max-w-xl mx-auto bg-rose-50/50 p-6 rounded-xl shadow-sm border border-rose-200 text-left mt-4";
+                descEl.innerText = "Your body's alarm system is acting as if it's stuck in an ongoing, low-grade crisis. Your threat-detector is running on high alert, frequently overriding your thinking mind. This means physical exhaustion, feeling constantly on edge, and quick slips into fight, flight, freeze, or shutdown are your default settings.";
+            }
+
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetForm() {
+            document.getElementById('nsbiForm').reset();
+            document.querySelectorAll('label').forEach(lbl => {
+                lbl.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+            });
+            document.getElementById('resultSection').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize quiz on load
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
